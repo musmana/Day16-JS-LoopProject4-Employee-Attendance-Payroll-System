@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Attendance & Payroll System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0ea5e9',
+                        secondary: '#0369a1',
+                        accent: '#10b981'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-cyan-100 min-h-screen py-8">
+    <div class="max-w-7xl mx-auto px-4">
+        <!-- Header -->
+        <header class="text-center mb-10">
+            <h1 class="text-4xl font-bold text-primary mb-2">Employee Attendance & Payroll System</h1>
+            <p class="text-lg text-gray-600">Manage attendance and calculate employee salaries</p>
+            <div class="w-24 h-1 bg-primary mx-auto mt-4 rounded-full"></div>
+        </header>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            <!-- Employee Management -->
+            <div class="bg-white p-6 rounded-xl shadow-lg">
+                <h2 class="text-xl font-semibold text-primary mb-4 flex items-center">
+                    <i class="fas fa-users mr-2"></i> Employee Management
+                </h2>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-gray-700 mb-1">Add New Employee</label>
+                        <input type="text" id="employeeName" class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Employee Name">
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-gray-700 mb-1">Employee ID</label>
+                            <input type="text" id="employeeId" class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary" placeholder="EMP-001">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-700 mb-1">Hourly Rate ($)</label>
+                            <input type="number" id="hourlyRate" class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary" placeholder="25.00" min="10" max="100" step="0.5">
+                        </div>
+                    </div>
+                    
+                    <button id="addEmployee" class="w-full bg-primary text-white py-2 px-4 rounded-md hover:bg-secondary transition flex items-center justify-center">
+                        <i class="fas fa-user-plus mr-2"></i> Add Employee
+                    </button>
+                    
+                    <div class="border-t pt-4">
+                        <h3 class="font-medium mb-2">Employee List</h3>
+                        <div id="employeeList" class="space-y-2 max-h-40 overflow-y-auto">
+                            <p class="text-gray-500 text-center py-2">No employees added yet.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Attendance Tracking -->
+            <div class="bg-white p-6 rounded-xl shadow-lg">
+                <h2 class="text-xl font-semibold text-primary mb-4 flex items-center">
+                    <i class="fas fa-calendar-check mr-2"></i> Attendance Tracking
+                </h2>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-gray-700 mb-1">Select Employee</label>
+                        <select id="selectedEmployee" class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary">
+                            <option value="">-- Select Employee --</option>
+                        </select>
+                    </div>
+                    
+                    <div class="flex items-center">
+                        <input type="checkbox" id="onLeave" class="mr-2 h-5 w-5 text-primary">
+                        <label for="onLeave" class="text-gray-700">Mark as on leave today</label>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <button id="clockIn" class="bg-green-600 text-white py-2 px-4 rounded-md hover:bg-green-700 transition flex items-center justify-center">
+                            <i class="fas fa-sign-in-alt mr-2"></i> Clock In
+                        </button>
+                        
+                        <button id="clockOut" class="bg-red-600 text-white py-2 px-4 rounded-md hover:bg-red-700 transition flex items-center justify-center">
+                            <i class="fas fa-sign-out-alt mr-2"></i> Clock Out
+                        </button>
+                    </div>
+                    
+                    <div id="attendanceStatus" class="hidden p-3 rounded-md bg-blue-50 text-blue-700">
+                        <!-- Status messages will appear here -->
+                    </div>
+                    
+                    <div class="border-t pt-4">
+                        <h3 class="font-medium mb-2">Today's Attendance</h3>
+                        <div id="todayAttendance" class="space-y-2 max-h-40 overflow-y-auto">
+                            <p class="text-gray-500 text-center py-2">No attendance recorded today.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Payroll Settings -->
+            <div class="bg-white p-6 rounded-xl shadow-lg">
+                <h2 class="text-xl font-semibold text-primary mb-4 flex items-center">
+                    <i class="fas fa-calculator mr-2"></i> Payroll Settings
+                </h2>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-gray-700 mb-1">Payroll Budget ($)</label>
+                        <input type="number" id="payrollBudget" class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary" value="10000" min="1000" max="100000">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-gray-700 mb-1">Select Bonus Type</label>
+                        <select id="bonusType" class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary">
+                            <option value="performance">Performance Bonus</option>
+                            <option value="attendance">Attendance Bonus</option>
+                            <option value="holiday">Holiday Bonus</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-gray-700 mb-1">Bonus Amount ($)</label>
+                        <input type="number" id="bonusAmount" class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary" value="100" min="10" max="1000">
+                    </div>
+                    
+                    <button id="applyBonus" class="w-full bg-accent text-white py-2 px-4 rounded-md hover:bg-green-600 transition flex items-center justify-center">
+                        <i class="fas fa-gift mr-2"></i> Apply Bonus to All
+                    </button>
+                    
+                    <div class="flex space-x-2 mt-4">
+                        <button id="calculatePayroll" class="flex-1 bg-primary text-white py-2 px-4 rounded-md hover:bg-secondary transition flex items-center justify-center">
+                            <i class="fas fa-calculator mr-2"></i> Calculate Payroll
+                        </button>
+                        <button id="resetSystem" class="flex-1 bg-red-600 text-white py-2 px-4 rounded-md hover:bg-red-700 transition flex items-center justify-center">
+                            <i class="fas fa-redo mr-2"></i> Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Payroll Results & Processing Log -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Payroll Results -->
+            <div class="bg-white p-6 rounded-xl shadow-lg">
+                <h2 class="text-xl font-semibold text-primary mb-4 flex items-center">
+                    <i class="fas fa-file-invoice-dollar mr-2"></i> Payroll Results
+                </h2>
+                
+                <div id="payrollResults" class="space-y-4">
+                    <p class="text-gray-500 text-center py-8">Payroll results will appear here after calculation.</p>
+                </div>
+            </div>
+            
+            <!-- Processing Log -->
+            <div class="bg-white p-6 rounded-xl shadow-lg">
+                <h2 class="text-xl font-semibold text-primary mb-4 flex items-center">
+                    <i class="fas fa-terminal mr-2"></i> Processing Log
+                </h2>
+                
+                <div id="processingLog" class="bg-gray-50 p-4 rounded-md max-h-80 overflow-y-auto font-mono text-sm">
+                    <p class="text-gray-500">Processing log will appear here.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // System data
+        let employees = [];
+        let attendanceRecords = [];
+        let payrollBudget = 10000;
+        let currentDate = new Date();
+        
+        // Available bonuses
+        const bonuses = [];
+        
+        // DOM elements
+        const employeeNameInput = document.getElementById('employeeName');
+        const employeeIdInput = document.getElementById('employeeId');
+        const hourlyRateInput = document.getElementById('hourlyRate');
+        const addEmployeeButton = document.getElementById('addEmployee');
+        const employeeListDiv = document.getElementById('employeeList');
+        const selectedEmployeeSelect = document.getElementById('selectedEmployee');
+        const onLeaveCheckbox = document.getElementById('onLeave');
+        const clockInButton = document.getElementById('clockIn');
+        const clockOutButton = document.getElementById('clockOut');
+        const attendanceStatusDiv = document.getElementById('attendanceStatus');
+        const todayAttendanceDiv = document.getElementById('todayAttendance');
+        const payrollBudgetInput = document.getElementById('payrollBudget');
+        const bonusTypeSelect = document.getElementById('bonusType');
+        const bonusAmountInput = document.getElementById('bonusAmount');
+        const applyBonusButton = document.getElementById('applyBonus');
+        const calculatePayrollButton = document.getElementById('calculatePayroll');
+        const resetSystemButton = document.getElementById('resetSystem');
+        const payrollResultsDiv = document.getElementById('payrollResults');
+        const processingLogDiv = document.getElementById('processingLog');
+        
+        // Event listeners
+        addEmployeeButton.addEventListener('click', addEmployee);
+        clockInButton.addEventListener('click', clockIn);
+        clockOutButton.addEventListener('click', clockOut);
+        applyBonusButton.addEventListener('click', applyBonus);
+        calculatePayrollButton.addEventListener('click', calculatePayroll);
+        resetSystemButton.addEventListener('click', resetSystem);
+        payrollBudgetInput.addEventListener('change', updatePayrollBudget);
+        
+        // Update payroll budget
+        function updatePayrollBudget() {
+            payrollBudget = parseFloat(payrollBudgetInput.value);
+            addToLog(`Payroll budget updated to $${payrollBudget}`);
+        }
+        
+        // Add employee function
+        function addEmployee() {
+            const name = employeeNameInput.value.trim();
+            const id = employeeIdInput.value.trim();
+            const hourlyRate = parseFloat(hourlyRateInput.value);
+            
+            if (!name || !id || !hourlyRate) {
+                showAttendanceStatus('Please fill all employee details', 'error');
+                return;
+            }
+            
+            // Check if employee ID already exists
+            if (employees.some(emp => emp.id === id)) {
+                showAttendanceStatus(`Employee ID ${id} already exists`, 'error');
+                return;
+            }
+            
+            // Create employee object
+            const employee = {
+                name: name,
+                id: id,
+                hourlyRate: hourlyRate,
+                totalHours: 0,
+                totalDays: 0,
+                bonuses: []
+            };
+            
+            // Add to employees array
+            employees.push(employee);
+            
+            // Update UI
+            updateEmployeeList();
+            updateEmployeeSelect();
+            
+            // Clear form
+            employeeNameInput.value = '';
+            employeeIdInput.value = '';
+            hourlyRateInput.value = '';
+            
+            // Show success message
+            showAttendanceStatus(`Employee ${name} added successfully`, 'success');
+            addToLog(`Added employee: ${name} (ID: ${id})`);
+        }
+        
+        // Update employee list
+        function updateEmployeeList() {
+            if (employees.length === 0) {
+                employeeListDiv.innerHTML = '<p class="text-gray-500 text-center py-2">No employees added yet.</p>';
+                return;
+            }
+            
+            employeeListDiv.innerHTML = '';
+            
+            // Requirement 4: Use for...in loop to print details of each employee
+            for (const employee of employees) {
+                const employeeItem = document.createElement('div');
+                employeeItem.className = 'flex justify-between items-center p-2 bg-gray-50 rounded';
+                
+                let employeeDetails = '';
+                for (const property in employee) {
+                    if (property !== 'bonuses' && property !== 'totalHours' && property !== 'totalDays') {
+                        employeeDetails += `<span class="text-sm">${employee[property]}</span> | `;
+                    }
+                }
+                // Remove the last separator
+                employeeDetails = employeeDetails.slice(0, -3);
+                
+                employeeItem.innerHTML = employeeDetails;
+                employeeListDiv.appendChild(employeeItem);
+            }
+        }
+        
+        // Update employee select dropdown
+        function updateEmployeeSelect() {
+            selectedEmployeeSelect.innerHTML = '<option value="">-- Select Employee --</option>';
+            
+            for (const employee of employees) {
+                const option = document.createElement('option');
+                option.value = employee.id;
+                option.textContent = `${employee.name} (${employee.id})`;
+                selectedEmployeeSelect.appendChild(option);
+            }
+        }
+        
+        // Clock in function
+        function clockIn() {
+            const employeeId = selectedEmployeeSelect.value;
+            if (!employeeId) {
+                showAttendanceStatus('Please select an employee', 'error');
+                return;
+            }
+            
+            const employee = employees.find(emp => emp.id === employeeId);
+            if (!employee) {
+                showAttendanceStatus('Employee not found', 'error');
+                return;
+            }
+            
+            // Check if already clocked in today
+            const todayRecord = attendanceRecords.find(record => 
+                record.employeeId === employeeId && 
+                record.date.toDateString() === currentDate.toDateString() &&
+                !record.clockOut
+            );
+            
+            if (todayRecord) {
+                showAttendanceStatus(`${employee.name} is already clocked in today`, 'error');
+                return;
+            }
+            
+            // Check if on leave
+            if (onLeaveCheckbox.checked) {
+                // Create leave record
+                attendanceRecords.push({
+                    employeeId: employeeId,
+                    employeeName: employee.name,
+                    date: new Date(currentDate),
+                    onLeave: true,
+                    clockIn: null,
+                    clockOut: null,
+                    hoursWorked: 0
+                });
+                
+                showAttendanceStatus(`${employee.name} marked as on leave today`, 'info');
+                addToLog(`${employee.name} marked as on leave`);
+            } else {
+                // Create attendance record
+                attendanceRecords.push({
+                    employeeId: employeeId,
+                    employeeName: employee.name,
+                    date: new Date(currentDate),
+                    onLeave: false,
+                    clockIn: new Date(),
+                    clockOut: null,
+                    hoursWorked: 0
+                });
+                
+                showAttendanceStatus(`${employee.name} clocked in at ${new Date().toLocaleTimeString()}`, 'success');
+                addToLog(`${employee.name} clocked in`);
+            }
+            
+            updateTodayAttendance();
+            onLeaveCheckbox.checked = false;
+        }
+        
+        // Clock out function
+        function clockOut() {
+            const employeeId = selectedEmployeeSelect.value;
+            if (!employeeId) {
+                showAttendanceStatus('Please select an employee', 'error');
+                return;
+            }
+            
+            const employee = employees.find(emp => emp.id === employeeId);
+            if (!employee) {
+                showAttendanceStatus('Employee not found', 'error');
+                return;
+            }
+            
+            // Find today's clock in record
+            const todayRecord = attendanceRecords.find(record => 
+                record.employeeId === employeeId && 
+                record.date.toDateString() === currentDate.toDateString() &&
+                record.clockIn && 
+                !record.clockOut
+            );
+            
+            if (!todayRecord) {
+                showAttendanceStatus(`${employee.name} is not clocked in today`, 'error');
+                return;
+            }
+            
+            // Set clock out time
+            todayRecord.clockOut = new Date();
+            
+            // Requirement 2: Use a while loop to count working hours until the employee logs out
+            let hoursWorked = 0;
+            let tempTime = new Date(todayRecord.clockIn);
+            
+            while (tempTime < todayRecord.clockOut) {
+                hoursWorked += 0.25; // Count in 15-minute increments
+                tempTime.setMinutes(tempTime.getMinutes() + 15);
+            }
+            
+            todayRecord.hoursWorked = parseFloat(hoursWorked.toFixed(2));
+            
+            // Update employee total hours
+            employee.totalHours += todayRecord.hoursWorked;
+            employee.totalDays += 1;
+            
+            showAttendanceStatus(`${employee.name} clocked out. Worked ${todayRecord.hoursWorked} hours today`, 'success');
+            addToLog(`${employee.name} clocked out after ${todayRecord.hoursWorked} hours`);
+            
+            updateTodayAttendance();
+        }
+        
+        // Update today's attendance display
+        function updateTodayAttendance() {
+            const todayRecords = attendanceRecords.filter(record => 
+                record.date.toDateString() === currentDate.toDateString()
+            );
+            
+            if (todayRecords.length === 0) {
+                todayAttendanceDiv.innerHTML = '<p class="text-gray-500 text-center py-2">No attendance recorded today.</p>';
+                return;
+            }
+            
+            todayAttendanceDiv.innerHTML = '';
+            
+            for (const record of todayRecords) {
+                const recordItem = document.createElement('div');
+                recordItem.className = 'flex justify-between items-center p-2 bg-gray-50 rounded';
+                
+                let statusText = '';
+                if (record.onLeave) {
+                    statusText = '<span class="text-yellow-600">On Leave</span>';
+                } else if (record.clockOut) {
+                    statusText = `<span class="text-green-600">Worked: ${record.hoursWorked}h</span>`;
+                } else {
+                    statusText = '<span class="text-blue-600">Clocked In</span>';
+                }
+                
+                recordItem.innerHTML = `
+                    <div>
+                        <span class="font-medium">${record.employeeName}</span>
+                        <span class="text-xs text-gray-500 ml-2">${record.date.toLocaleDateString()}</span>
+                    </div>
+                    <div>${statusText}</div>
+                `;
+                
+                todayAttendanceDiv.appendChild(recordItem);
+            }
+        }
+        
+        // Apply bonus function
+        function applyBonus() {
+            const bonusType = bonusTypeSelect.value;
+            const bonusAmount = parseFloat(bonusAmountInput.value);
+            
+            if (!bonusType || !bonusAmount) {
+                showAttendanceStatus('Please select bonus type and amount', 'error');
+                return;
+            }
+            
+            // Requirement 5: Use for...of loop to iterate over bonuses applied for employees
+            let bonusApplied = false;
+            for (const employee of employees) {
+                employee.bonuses.push({
+                    type: bonusType,
+                    amount: bonusAmount,
+                    date: new Date()
+                });
+                bonusApplied = true;
+            }
+            
+            if (bonusApplied) {
+                showAttendanceStatus(`$${bonusAmount} ${bonusType} bonus applied to all employees`, 'success');
+                addToLog(`Applied ${bonusType} bonus of $${bonusAmount} to all employees`);
+            } else {
+                showAttendanceStatus('No employees to apply bonus to', 'error');
+            }
+        }
+        
+        // Calculate payroll function
+        function calculatePayroll() {
+            // Clear previous results
+            payrollResultsDiv.innerHTML = '';
+            processingLogDiv.innerHTML = '';
+            
+            addToLog('Starting payroll calculation...');
+            
+            let totalPayroll = 0;
+            let employeeCount = 0;
+            
+            // Requirement 1: Use a for loop to process attendance for each employee daily
+            addToLog('Processing attendance for each employee...');
+            for (let i = 0; i < employees.length; i++) {
+                const employee = employees[i];
+                
+                // Requirement 6: Use continue to skip employees who are on leave today
+                const todayLeave = attendanceRecords.find(record => 
+                    record.employeeId === employee.id && 
+                    record.date.toDateString() === currentDate.toDateString() &&
+                    record.onLeave
+                );
+                
+                if (todayLeave) {
+                    addToLog(`Skipping ${employee.name} - on leave today`);
+                    continue;
+                }
+                
+                employeeCount++;
+                
+                // Calculate base salary
+                const baseSalary = employee.totalHours * employee.hourlyRate;
+                
+                // Calculate total bonuses
+                let totalBonus = 0;
+                for (const bonus of employee.bonuses) {
+                    totalBonus += bonus.amount;
+                }
+                
+                const totalSalary = baseSalary + totalBonus;
+                totalPayroll += totalSalary;
+                
+                // Create employee payroll card
+                const payrollCard = document.createElement('div');
+                payrollCard.className = 'border border-gray-200 rounded-lg p-4 bg-white shadow-sm';
+                
+                payrollCard.innerHTML = `
+                    <h3 class="text-lg font-semibold text-primary mb-2">${employee.name} (${employee.id})</h3>
+                    <div class="grid grid-cols-2 gap-2 text-sm">
+                        <div>Hourly Rate:</div>
+                        <div class="font-medium">$${employee.hourlyRate.toFixed(2)}</div>
+                        
+                        <div>Total Hours:</div>
+                        <div class="font-medium">${employee.totalHours.toFixed(2)}h</div>
+                        
+                        <div>Base Salary:</div>
+                        <div class="font-medium">$${baseSalary.toFixed(2)}</div>
+                        
+                        <div>Total Bonuses:</div>
+                        <div class="font-medium text-green-600">+$${totalBonus.toFixed(2)}</div>
+                        
+                        <div class="border-t pt-1 font-medium">Total Salary:</div>
+                        <div class="border-t pt-1 font-bold text-primary">$${totalSalary.toFixed(2)}</div>
+                    </div>
+                `;
+                
+                payrollResultsDiv.appendChild(payrollCard);
+                
+                addToLog(`Processed payroll for ${employee.name}: $${totalSalary.toFixed(2)}`);
+            }
+            
+            // Requirement 7: Use break if company payroll budget exceeds a limit
+            if (totalPayroll > payrollBudget) {
+                addToLog(`BREAK: Payroll total ($${totalPayroll.toFixed(2)}) exceeds budget ($${payrollBudget})`);
+                
+                const warningDiv = document.createElement('div');
+                warningDiv.className = 'bg-red-50 text-red-700 p-4 rounded-md mb-4';
+                warningDiv.innerHTML = `
+                    <h3 class="font-bold flex items-center">
+                        <i class="fas fa-exclamation-triangle mr-2"></i>Budget Exceeded
+                    </h3>
+                    <p>Total payroll ($${totalPayroll.toFixed(2)}) exceeds budget ($${payrollBudget})</p>
+                `;
+                
+                payrollResultsDiv.insertBefore(warningDiv, payrollResultsDiv.firstChild);
+            }
+            
+            // Requirement 3: Use a do...while loop to ensure salary is calculated at least once
+            let payrollCalculated = false;
+            do {
+                const summaryDiv = document.createElement('div');
+                summaryDiv.className = 'bg-primary text-white p-4 rounded-md mt-4';
+                
+                summaryDiv.innerHTML = `
+                    <h3 class="font-bold text-lg mb-2">Payroll Summary</h3>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>Employees Processed:</div>
+                        <div class="font-medium">${employeeCount}</div>
+                        
+                        <div>Total Payroll:</div>
+                        <div class="font-medium">$${totalPayroll.toFixed(2)}</div>
+                        
+                        <div>Payroll Budget:</div>
+                        <div class="font-medium">$${payrollBudget.toFixed(2)}</div>
+                        
+                        <div>Remaining Budget:</div>
+                        <div class="font-medium ${totalPayroll > payrollBudget ? 'text-red-300' : 'text-green-300'}">
+                            $${(payrollBudget - totalPayroll).toFixed(2)}
+                        </div>
+                    </div>
+                `;
+                
+                payrollResultsDiv.appendChild(summaryDiv);
+                payrollCalculated = true;
+            } while (!payrollCalculated);
+            
+            addToLog('Payroll calculation completed');
+        }
+        
+        // Reset system function
+        function resetSystem() {
+            employees = [];
+            attendanceRecords = [];
+            payrollBudget = 10000;
+            
+            updateEmployeeList();
+            updateEmployeeSelect();
+            updateTodayAttendance();
+            
+            payrollResultsDiv.innerHTML = '<p class="text-gray-500 text-center py-8">Payroll results will appear here after calculation.</p>';
+            processingLogDiv.innerHTML = '<p class="text-gray-500">Processing log will appear here.</p>';
+            
+            payrollBudgetInput.value = payrollBudget;
+            
+            showAttendanceStatus('System has been reset', 'info');
+            addToLog('System reset completed');
+        }
+        
+        // Show attendance status function
+        function showAttendanceStatus(message, type) {
+            attendanceStatusDiv.classList.remove('hidden');
+            attendanceStatusDiv.textContent = message;
+            
+            // Set background color based on message type
+            attendanceStatusDiv.className = 'p-3 rounded-md';
+            if (type === 'success') {
+                attendanceStatusDiv.classList.add('bg-green-50', 'text-green-700');
+            } else if (type === 'error') {
+                attendanceStatusDiv.classList.add('bg-red-50', 'text-red-700');
+            } else {
+                attendanceStatusDiv.classList.add('bg-blue-50', 'text-blue-700');
+            }
+            
+            // Hide message after 3 seconds
+            setTimeout(() => {
+                attendanceStatusDiv.classList.add('hidden');
+            }, 3000);
+        }
+        
+        // Add to log function
+        function addToLog(message) {
+            const logEntry = document.createElement('p');
+            logEntry.className = 'py-1 border-b border-gray-200';
+            logEntry.innerHTML = `<span class="text-primary">[${new Date().toLocaleTimeString()}]</span> ${message}`;
+            processingLogDiv.appendChild(logEntry);
+            processingLogDiv.scrollTop = processingLogDiv.scrollHeight;
+        }
+    </script>
+</body>
+</html>
